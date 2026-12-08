@@ -1,0 +1,6 @@
+# Compiled binaries and build artifacts
+build/
+*.exe
+*.o
+*.out
+ui/
