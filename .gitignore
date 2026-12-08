@@ -4,3 +4,7 @@ build/
 *.o
 *.out
 ui/
+tests/
+AGENTS.md
+.agents/skills/
+.vscode/
