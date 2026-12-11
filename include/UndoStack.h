@@ -16,6 +16,9 @@ public:
     UndoStack();
     ~UndoStack();
 
+    UndoStack(const UndoStack&) = delete;
+    UndoStack& operator=(const UndoStack&) = delete;
+
     void push(const Action& a);
     bool pop(Action& outAction);
     bool isEmpty() const;

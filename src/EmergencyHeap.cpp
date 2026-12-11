@@ -1,6 +1,8 @@
 #include "EmergencyHeap.h"
+#include <utility>
 
-EmergencyHeap::EmergencyHeap(int initialCapacity) : capacity(initialCapacity), size(0) {
+EmergencyHeap::EmergencyHeap(int initialCapacity)
+    : capacity(initialCapacity > 0 ? initialCapacity : 16), size(0) {
     heap = new EmergencyCase[capacity];
 }
 EmergencyHeap::~EmergencyHeap() {

@@ -1,1 +1,13 @@
 id,name,age,phone,nationalID,bloodType,allergies
+101,Ahmed Hassan El-Sayed,42,01012345678,28405120101451,O+,Penicillin
+102,Nourhan Mahmoud Taha,29,01123456789,29708230102842,A+,None
+103,Youssef Ibrahim Mansour,35,01234567890,29111042100933,B+,Dust Mites
+104,Salma Khaled Abdelaziz,24,01551234567,30203190101724,AB+,Sulfa Drugs
+105,Omar Adel Mostafa,58,01098765432,26809150103115,O-,Aspirin
+106,Mariam Sherif Farouk,31,01145678901,29504270102266,A-,None
+107,Karim Nabil Soliman,47,01278901234,27907102101587,B-,Latex
+108,Hana Walid Zaki,19,01065432109,30701180100448,O+,Peanuts / Tree Nuts
+109,Mostafa Reda Hegazy,63,01111223344,26312030101999,A+,None
+110,Farah Amr El-Gamal,38,01222334455,28806250102610,AB-,Ibuprofen
+111,Ziad Hisham Darwish,52,01559876543,27402142100851,O+,Seafood
+112,Laila Ossama Fathy,27,01033445566,29910090101322,B+,None

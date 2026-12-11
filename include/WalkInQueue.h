@@ -16,6 +16,9 @@ public:
     WalkInQueue();
     ~WalkInQueue();
 
+    WalkInQueue(const WalkInQueue&) = delete;
+    WalkInQueue& operator=(const WalkInQueue&) = delete;
+
     void enqueue(int patientId);
     bool dequeue(int& outPatientId);
     bool peek(int& outPatientId) const;

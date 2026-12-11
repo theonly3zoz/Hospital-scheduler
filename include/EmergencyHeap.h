@@ -18,6 +18,9 @@ public:
     EmergencyHeap(int initialCapacity = 16);
     ~EmergencyHeap();
 
+    EmergencyHeap(const EmergencyHeap&) = delete;
+    EmergencyHeap& operator=(const EmergencyHeap&) = delete;
+
     void insert(const EmergencyCase& c);
     bool extractMin(EmergencyCase& outCase);
     bool peekMin(EmergencyCase& outCase) const;

@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cella Central Hospital — Hospital Scheduler</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <img src="/static/cella-logo.jpg" alt="Cella Central Hospital" class="brand-logo">
+        <div class="brand-divider" aria-hidden="true"></div>
+        <div class="brand-copy">
+          <h1 class="brand-title">Hospital Scheduler</h1>
+          <p class="brand-subtitle">Clinical triage, appointments &amp; registry</p>
+        </div>
+      </div>
+
+      <div class="status-cluster" aria-label="Live queue status">
+        <div class="status-pill" id="status-emergency-pill">
+          <span class="status-label">Next emergency</span>
+          <span class="status-value" id="status-emergency-val">None waiting</span>
+        </div>
+        <div class="status-pill" id="status-walkin-pill">
+          <span class="status-label">Next walk-in</span>
+          <span class="status-value" id="status-walkin-val">None waiting</span>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button type="button" class="btn btn-secondary" id="btn-undo" disabled>Undo last action</button>
+        <button type="button" class="btn btn-ghost" id="btn-reload">Reload data</button>
+      </div>
+    </div>
+
+    <nav class="tabbar" role="tablist" aria-label="Workspace sections">
+      <button type="button" class="tab-btn is-active" role="tab" id="tab-triage" aria-selected="true" aria-controls="panel-triage" data-tab="triage">
+        Triage &amp; Queue
+      </button>
+      <button type="button" class="tab-btn" role="tab" id="tab-appointments" aria-selected="false" aria-controls="panel-appointments" data-tab="appointments" tabindex="-1">
+        Appointments
+      </button>
+      <button type="button" class="tab-btn" role="tab" id="tab-directory" aria-selected="false" aria-controls="panel-directory" data-tab="directory" tabindex="-1">
+        Patients &amp; Doctors
+      </button>
+    </nav>
+  </header>
+
+  <main class="workspace">
+    <!-- Panel 1: Triage & Queue -->
+    <section id="panel-triage" class="tab-panel" role="tabpanel" aria-labelledby="tab-triage">
+      <div class="call-banner card">
+        <div class="call-banner-copy">
+          <h2>Queue dispatch</h2>
+          <p>Emergency cases preempt walk-ins by severity (1 = Critical, 5 = Minor) and arrival order.</p>
+          <div id="last-called-box" class="last-called is-empty" aria-live="polite">
+            No patient called in this session yet.
+          </div>
+        </div>
+        <div class="call-banner-action">
+          <button type="button" class="btn btn-primary btn-lg" id="btn-call-next">Call next patient</button>
+        </div>
+      </div>
+
+      <div class="two-col-grid">
+        <section class="card">
+          <div class="card-header">
+            <h3>Add emergency case</h3>
+            <p class="card-hint">Patient must already be registered in the directory.</p>
+          </div>
+          <form id="form-emergency" class="form-stack">
+            <div class="field">
+              <label for="emerg-patient">Patient</label>
+              <select id="emerg-patient" name="patientId" required></select>
+            </div>
+            <div class="field">
+              <label for="emerg-severity">Severity level</label>
+              <select id="emerg-severity" name="severity" required>
+                <option value="1">1 — Critical (highest priority)</option>
+                <option value="2">2 — Urgent</option>
+                <option value="3" selected>3 — Moderate</option>
+                <option value="4">4 — Standard</option>
+                <option value="5">5 — Minor</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="emerg-complaint">Chief complaint</label>
+              <input id="emerg-complaint" name="chiefComplaint" type="text" placeholder="e.g. Acute chest pain" required>
+            </div>
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary">Queue emergency</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="card">
+          <div class="card-header">
+            <h3>Add walk-in patient</h3>
+            <p class="card-hint">Served in FIFO order whenever no emergency cases are waiting.</p>
+          </div>
+          <form id="form-walkin" class="form-stack">
+            <div class="field">
+              <label for="walkin-patient">Patient</label>
+              <select id="walkin-patient" name="patientId" required></select>
+            </div>
+            <div class="form-actions">
+              <button type="submit" class="btn btn-secondary">Enqueue walk-in</button>
+            </div>
+          </form>
+        </section>
+      </div>
+    </section>
+
+    <!-- Panel 2: Appointments -->
+    <section id="panel-appointments" class="tab-panel" role="tabpanel" aria-labelledby="tab-appointments" hidden>
+      <div class="split-layout">
+        <section class="card">
+          <div class="card-header">
+            <h3>Book appointment</h3>
+            <p class="card-hint">Prevent double-booking or suggest the next 30-minute open slot.</p>
+          </div>
+          <form id="form-appointment" class="form-stack">
+            <div class="field">
+              <label for="appt-patient">Patient</label>
+              <select id="appt-patient" name="patientId" required></select>
+            </div>
+            <div class="field">
+              <label for="appt-doctor">Doctor</label>
+              <select id="appt-doctor" name="doctorId" required></select>
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label for="appt-date">Date (YYYYMMDD)</label>
+                <input id="appt-date" name="date" type="number" min="20000101" max="20991231" required>
+              </div>
+              <div class="field">
+                <label for="appt-time">Time slot (HHMM)</label>
+                <input id="appt-time" name="timeSlot" type="number" min="0" max="2330" value="900" required>
+              </div>
+            </div>
+            <div class="form-actions">
+              <button type="button" class="btn btn-secondary" id="btn-suggest-slot">Suggest next slot</button>
+              <button type="submit" class="btn btn-primary">Book appointment</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="card">
+          <div class="card-header row-between">
+            <div>
+              <h3>Scheduled appointments</h3>
+              <p class="card-hint">Ordered chronologically by date, time slot, and doctor.</p>
+            </div>
+            <div class="filter-bar">
+              <select id="filter-appt-doctor" aria-label="Filter appointments by doctor">
+                <option value="">All doctors</option>
+              </select>
+              <input id="filter-appt-date" type="number" placeholder="Date YYYYMMDD" aria-label="Filter appointments by date">
+              <button type="button" class="btn btn-ghost btn-sm" id="btn-clear-appt-filters">Clear</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Date</th>
+                  <th>Time</th>
+                  <th>Patient</th>
+                  <th>Doctor</th>
+                  <th>Status</th>
+                  <th class="col-action">Action</th>
+                </tr>
+              </thead>
+              <tbody id="appointments-tbody">
+                <tr><td colspan="7" class="empty-cell">No appointments scheduled.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <!-- Panel 3: Patients & Doctors -->
+    <section id="panel-directory" class="tab-panel" role="tabpanel" aria-labelledby="tab-directory" hidden>
+      <div class="two-col-grid">
+        <!-- Patients -->
+        <section class="card">
+          <div class="card-header row-between">
+            <div>
+              <h3>Patients</h3>
+              <p class="card-hint">Indexed in custom hash table.</p>
+            </div>
+            <input id="search-patients" class="search-input" type="search" placeholder="Search ID, name, phone..." aria-label="Search patients">
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Name</th>
+                  <th>Age</th>
+                  <th>Blood</th>
+                  <th>Phone</th>
+                  <th>Allergies</th>
+                </tr>
+              </thead>
+              <tbody id="patients-tbody">
+                <tr><td colspan="6" class="empty-cell">No patients registered.</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <details class="form-drawer" open>
+            <summary>Register new patient</summary>
+            <form id="form-patient" class="form-stack drawer-body">
+              <div class="field-row">
+                <div class="field">
+                  <label for="pat-id">Patient ID</label>
+                  <input id="pat-id" name="id" type="number" min="1" required>
+                </div>
+                <div class="field">
+                  <label for="pat-age">Age</label>
+                  <input id="pat-age" name="age" type="number" min="0" max="130" required>
+                </div>
+              </div>
+              <div class="field">
+                <label for="pat-name">Full name</label>
+                <input id="pat-name" name="name" type="text" required>
+              </div>
+              <div class="field-row">
+                <div class="field">
+                  <label for="pat-phone">Phone</label>
+                  <input id="pat-phone" name="phone" type="text" required>
+                </div>
+                <div class="field">
+                  <label for="pat-national">National ID</label>
+                  <input id="pat-national" name="nationalID" type="text" required>
+                </div>
+              </div>
+              <div class="field-row">
+                <div class="field">
+                  <label for="pat-blood">Blood type</label>
+                  <input id="pat-blood" name="bloodType" type="text" placeholder="e.g. O+" required>
+                </div>
+                <div class="field">
+                  <label for="pat-allergies">Allergies</label>
+                  <input id="pat-allergies" name="allergies" type="text" placeholder="None">
+                </div>
+              </div>
+              <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Register patient</button>
+              </div>
+            </form>
+          </details>
+        </section>
+
+        <!-- Doctors -->
+        <section class="card">
+          <div class="card-header row-between">
+            <div>
+              <h3>Doctors</h3>
+              <p class="card-hint">Availability &amp; shift windows.</p>
+            </div>
+            <input id="search-doctors" class="search-input" type="search" placeholder="Search ID, name, specialty..." aria-label="Search doctors">
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Name</th>
+                  <th>Specialty</th>
+                  <th>Shift</th>
+                  <th>Room</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="doctors-tbody">
+                <tr><td colspan="6" class="empty-cell">No doctors registered.</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <details class="form-drawer" open>
+            <summary>Register new doctor</summary>
+            <form id="form-doctor" class="form-stack drawer-body">
+              <div class="field-row">
+                <div class="field">
+                  <label for="doc-id">Doctor ID</label>
+                  <input id="doc-id" name="id" type="number" min="1" required>
+                </div>
+                <div class="field">
+                  <label for="doc-room">Room</label>
+                  <input id="doc-room" name="roomNumber" type="text" placeholder="e.g. C101" required>
+                </div>
+              </div>
+              <div class="field-row">
+                <div class="field">
+                  <label for="doc-name">Full name</label>
+                  <input id="doc-name" name="name" type="text" required>
+                </div>
+                <div class="field">
+                  <label for="doc-specialty">Specialty</label>
+                  <input id="doc-specialty" name="specialty" type="text" required>
+                </div>
+              </div>
+              <div class="field-row">
+                <div class="field">
+                  <label for="doc-start">Shift start (HHMM)</label>
+                  <input id="doc-start" name="shiftStart" type="number" min="0" max="2359" value="900" required>
+                </div>
+                <div class="field">
+                  <label for="doc-end">Shift end (HHMM)</label>
+                  <input id="doc-end" name="shiftEnd" type="number" min="0" max="2359" value="1700" required>
+                </div>
+              </div>
+              <label class="checkbox-row">
+                <input id="doc-available" name="isAvailable" type="checkbox" checked>
+                <span>Available for appointment bookings</span>
+              </label>
+              <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Register doctor</button>
+              </div>
+            </form>
+          </details>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast-region" class="toast-region" role="status" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
