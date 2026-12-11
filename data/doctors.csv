@@ -1,5 +1,4 @@
 id,name,specialty,isAvailable,shiftStart,shiftEnd,roomNumber
-201,Dr. Tarek El-Kholy,Cardiology,1,900,1700,CARD-201
 202,Dr. Mona Abdelrahman,Neurosciences,1,1000,1800,NEURO-302
 203,Dr. Sherif El-Menshawy,Orthopedics & Spine,1,900,1700,ORTHO-204
 204,Dr. Heba Youssef,Oncology,1,800,1600,ONC-401
@@ -9,3 +8,4 @@ id,name,specialty,isAvailable,shiftStart,shiftEnd,roomNumber
 208,Dr. Amr El-Gohary,Pulmonology,0,1200,2000,PULM-308
 209,Dr. Nadia Fahmy,Ophthalmology,1,1000,1800,OPH-118
 210,Dr. Hazem El-Masry,Emergency Medicine,1,1400,2200,ER-01
+201,Dr. Tarek El-Kholy,Cardiology,1,900,1700,CARD-201

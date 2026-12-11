@@ -65,15 +65,18 @@ def main() -> None:
     try:
         wait_for_server()
 
-        # 1. Static HTML/CSS/JS/logo assets load cleanly
+        # 1. Static HTML/CSS/JS/logo/slogan assets load cleanly
         code, html = http_req("GET", "/")
         assert code == 200 and "Cella Central Hospital" in html and "Hospital Scheduler" in html
+        assert "From every cell to feeling well." in html
         code, css = http_req("GET", "/static/styles.css")
         assert code == 200 and "--accent" in css
         code, js = http_req("GET", "/static/app.js")
         assert code == 200 and "refreshAll" in js
         with urllib.request.urlopen(f"{BASE_URL}/static/cella-logo.jpg", timeout=5) as logo_resp:
             assert logo_resp.status == 200 and len(logo_resp.read()) > 0
+        with urllib.request.urlopen(f"{BASE_URL}/static/cella-slogan.png", timeout=5) as slogan_resp:
+            assert slogan_resp.status == 200 and len(slogan_resp.read()) > 0
 
         # 2. Initial status
         code, res = http_req("GET", "/api/status")

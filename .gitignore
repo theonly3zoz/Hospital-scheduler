@@ -3,12 +3,8 @@ build/
 *.exe
 *.o
 *.out
-
-# Python virtual environment and bytecode
-ui/.venv/
-__pycache__/
-*.pyc
-ui/venv
+ui/
 tests/
 AGENTS.md
-.agents/skills/
+.agents/skills
+AGENTS.md

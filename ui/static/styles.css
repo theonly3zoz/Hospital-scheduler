@@ -31,6 +31,9 @@
 
 body {
   margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
   font-family: var(--font-sans);
   background: var(--bg-canvas);
   color: var(--ink-primary);
@@ -165,6 +168,8 @@ body {
 }
 
 .workspace {
+  width: 100%;
+  flex: 1;
   max-width: 1320px;
   margin: 0 auto;
   padding: 24px;
@@ -566,4 +571,34 @@ td.col-action {
   .btn {
     transition: none;
   }
+}
+
+.site-footer {
+  background: var(--bg-surface);
+  border-top: 1px solid var(--border-color);
+  margin-top: 32px;
+  padding: 24px;
+}
+
+.site-footer-inner {
+  max-width: 1320px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+}
+
+.footer-slogan {
+  max-width: 240px;
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.footer-meta {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--ink-muted);
 }
